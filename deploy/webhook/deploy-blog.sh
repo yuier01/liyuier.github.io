@@ -24,6 +24,17 @@ readonly STATE_DIR="$BASE_DIR/state"
 readonly STATE_FILE="$STATE_DIR/current.json"
 readonly LOCK_FILE="$BASE_DIR/deploy.lock"
 readonly MAX_ARCHIVE_BYTES=$((512 * 1024 * 1024))
+readonly MIRROR_TIMEOUT_SECONDS=30
+
+# 公共 GitHub 加速入口仅搬运公开的 Release 构建包；任何返回内容都必须通过
+# 下面同一份 SHA-256 校验，镜像无法伪造或篡改最终上线的文件。
+# 顺序按 2026-12-16 从部署机实测的速度排列，全部失败时回退到 GitHub 直连。
+readonly MIRROR_PREFIXES=(
+  "https://v4.gh-proxy.org/"
+  "https://ghfast.top/"
+  "https://ghproxy.vip/"
+  "https://gh-proxy.com/"
+)
 
 if [[ $# -ne 6 ]]; then
   echo "usage: $0 <repository> <source_sha> <run_id> <run_attempt> <artifact_url> <artifact_sha256>" >&2
@@ -117,10 +128,40 @@ archive="$work_dir/$artifact_name"
 stage="$work_dir/stage"
 mkdir -p "$stage"
 
+download_via_mirrors() {
+  local prefix host mirror_url actual
+  for prefix in "${MIRROR_PREFIXES[@]}"; do
+    host="${prefix#https://}"
+    host="${host%/}"
+    mirror_url="${prefix}${ARTIFACT_URL}"
+    rm -f "$archive" "$archive.part"
+    log "trying mirror=$host"
+    if curl --proto '=https' --proto-redir '=https' \
+      --fail --location --silent --show-error \
+      --max-filesize "$MAX_ARCHIVE_BYTES" \
+      --connect-timeout 5 --max-time "$MIRROR_TIMEOUT_SECONDS" \
+      --output "$archive" "$mirror_url"; then
+      actual="$(sha256sum "$archive" | awk '{print $1}')"
+      if [[ "$actual" == "$ARTIFACT_SHA256" ]]; then
+        log "mirror=$host checksum verified"
+        return 0
+      fi
+      log "mirror=$host checksum mismatch; discarding response"
+    else
+      log "mirror=$host download failed"
+    fi
+  done
+  return 1
+}
+
 log "downloading $artifact_name"
-# GitHub 的 release-assets 到这台机器是单连接限速的；分片并行下载可把
-# 3 MB 左右的产物从约 4 分钟降到约 30 秒，最终仍由 SHA-256 整体校验。
-if ! python3 - "$ARTIFACT_URL" "$archive" "$MAX_ARCHIVE_BYTES" <<'PY'
+if ! download_via_mirrors; then
+  log "all mirrors unavailable; falling back to GitHub direct ranged download"
+  rm -f "$archive" "$archive.part"
+
+  # GitHub 的 release-assets 到这台机器是单连接限速的；分片并行下载可把
+  # 3 MB 左右的产物从约 4 分钟降到约 30 秒，最终仍由 SHA-256 整体校验。
+  if ! python3 - "$ARTIFACT_URL" "$archive" "$MAX_ARCHIVE_BYTES" <<'PY'
 import concurrent.futures
 import os
 import sys
@@ -219,16 +260,18 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
 os.replace(part, dest)
 print(f"parallel_download_seconds={time.monotonic() - started:.1f}", flush=True)
 PY
-then
-  log "parallel download failed; retrying with resumable curl"
-  rm -f "$archive.part"
-  if ! curl --proto '=https' --proto-redir '=https' \
-    --fail --location --silent --show-error \
-    --retry 5 --retry-delay 3 --continue-at - \
-    --connect-timeout 15 --max-time 360 \
-    --output "$archive" "$ARTIFACT_URL"; then
-    log "artifact download failed"
-    exit 67
+  then
+    log "parallel download failed; retrying direct GitHub with curl"
+    rm -f "$archive.part"
+    if ! curl --proto '=https' --proto-redir '=https' \
+      --fail --location --silent --show-error \
+      --max-filesize "$MAX_ARCHIVE_BYTES" \
+      --retry 5 --retry-delay 3 --continue-at - \
+      --connect-timeout 15 --max-time 300 \
+      --output "$archive" "$ARTIFACT_URL"; then
+      log "artifact download failed"
+      exit 67
+    fi
   fi
 fi
 

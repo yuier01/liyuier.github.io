@@ -38,7 +38,11 @@
 
 统一 gateway 的配置加载链是 `/etc/nginx/nginx.conf → /srv/nginx/conf.d/*.conf`，其中 `/srv/nginx/conf.d/webhook.yuier.com.conf` 把 `webhook.yuier.com` 的 HTTPS 请求反代到 `http://localhost:9000`。证书位于 `/srv/nginx/ssl/webhook/`。更换证书后必须 `nginx -t && systemctl reload nginx`，否则仍会使用旧证书。
 
-`/hooks/deploy-blog` 在 gateway 中使用独立的反向代理 `location`，读写超时为 450 秒；nginx 默认的 60 秒会在跨网下载较慢时返回 504（即使后端脚本仍在继续），因此不要删除这段超时配置。部署脚本会分片并行从 GitHub Release 拉取产物并做整体 SHA-256 校验，失败时退回可断点续传的 `curl`。
+`/hooks/deploy-blog` 在 gateway 中使用独立的反向代理 `location`，读写超时为 450 秒；nginx 默认的 60 秒会在跨网下载较慢时返回 504（即使后端脚本仍在继续），因此不要删除这段超时配置。
+
+部署机直连 GitHub Release 很慢，因此脚本会按顺序尝试公共加速镜像 `v4.gh-proxy.org`、`ghfast.top`、`ghproxy.vip`、`gh-proxy.com`。某个镜像下载失败、超时或返回的内容 SHA-256 不符时会自动换下一个，全部不可用时回退到 GitHub 直连的分片并行下载，最后再退回可断点续传的 `curl`。无论产物来自哪个入口，都必须通过通知中签名保护的 SHA-256 校验、归档结构检查和元数据校验。
+
+公共镜像属于第三方服务，没有可用性保证，也只应用于公开的 Release 构建包（不会发送共享密钥、仓库凭据或通知正文；下载地址本来就是公开 Release URL）。如果要求完全不经过第三方，可删除脚本顶部的 `MIRROR_PREFIXES` 条目；如果希望长期稳定，建议在腾讯云 COS 建一个同地域的公共读存储桶，由 Actions 上传构建包、部署机从 COS 内网下载，这需要额外配置腾讯云凭据和存储桶。
 
 ## 发布脚本的安全与一致性
 
