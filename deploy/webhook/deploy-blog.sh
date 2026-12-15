@@ -118,12 +118,118 @@ stage="$work_dir/stage"
 mkdir -p "$stage"
 
 log "downloading $artifact_name"
-if ! curl --proto '=https' --proto-redir '=https' \
-  --fail --location --silent --show-error \
-  --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 180 \
-  --output "$archive" "$ARTIFACT_URL"; then
-  log "artifact download failed"
-  exit 67
+# GitHub 的 release-assets 到这台机器是单连接限速的；分片并行下载可把
+# 3 MB 左右的产物从约 4 分钟降到约 30 秒，最终仍由 SHA-256 整体校验。
+if ! python3 - "$ARTIFACT_URL" "$archive" "$MAX_ARCHIVE_BYTES" <<'PY'
+import concurrent.futures
+import os
+import sys
+import time
+import urllib.request
+
+url, dest, max_size = sys.argv[1], sys.argv[2], int(sys.argv[3])
+chunk_size = 128 * 1024
+workers = 12
+part = dest + ".part"
+
+
+def open_range(start, end):
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "yuier-blog-deployer/1.0",
+            "Range": f"bytes={start}-{end}",
+        },
+    )
+    return urllib.request.urlopen(request, timeout=30)
+
+
+total = None
+last_error = None
+for attempt in range(5):
+    try:
+        with open_range(0, 0) as response:
+            if response.status != 206:
+                raise RuntimeError(f"expected HTTP 206, got {response.status}")
+            content_range = response.headers.get("Content-Range", "")
+            total = int(content_range.rsplit("/", 1)[1])
+        if total <= 0 or total > max_size:
+            raise RuntimeError(f"invalid artifact size: {total}")
+        break
+    except Exception as exc:  # 网络抖动时重试；大小和最终摘要仍由后续步骤把关
+        last_error = exc
+        time.sleep(min(2 * (attempt + 1), 10))
+else:
+    raise SystemExit(f"cannot determine artifact size: {last_error}")
+
+print(
+    f"artifact_bytes={total} chunks={(total + chunk_size - 1) // chunk_size} "
+    f"workers={workers}",
+    flush=True,
+)
+with open(part, "wb") as handle:
+    handle.truncate(total)
+
+
+def fetch(start, end):
+    pos = start
+    failures = 0
+    with open(part, "r+b", buffering=0) as out:
+        while pos <= end:
+            try:
+                with open_range(pos, end) as response:
+                    if response.status != 206:
+                        raise RuntimeError(f"expected HTTP 206, got {response.status}")
+                    content_range = response.headers.get("Content-Range", "")
+                    if not content_range.startswith(f"bytes {pos}-{end}/"):
+                        raise RuntimeError(f"unexpected Content-Range: {content_range}")
+                    while pos <= end:
+                        data = response.read(min(65536, end - pos + 1))
+                        if not data:
+                            raise RuntimeError("unexpected EOF")
+                        out.seek(pos)
+                        out.write(data)
+                        pos += len(data)
+                failures = 0
+            except Exception as exc:
+                failures += 1
+                if failures > 8:
+                    raise RuntimeError(f"range {start}-{end} failed: {exc}")
+                time.sleep(min(failures, 5))
+    return start, end
+
+
+ranges = [
+    (start, min(start + chunk_size - 1, total - 1))
+    for start in range(0, total, chunk_size)
+]
+started = time.monotonic()
+with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+    futures = [pool.submit(fetch, start, end) for start, end in ranges]
+    done = 0
+    for future in concurrent.futures.as_completed(futures):
+        future.result()
+        done += 1
+        if done == len(ranges) or done % 5 == 0:
+            print(
+                f"downloaded_chunks={done}/{len(ranges)} "
+                f"elapsed={time.monotonic() - started:.1f}s",
+                flush=True,
+            )
+os.replace(part, dest)
+print(f"parallel_download_seconds={time.monotonic() - started:.1f}", flush=True)
+PY
+then
+  log "parallel download failed; retrying with resumable curl"
+  rm -f "$archive.part"
+  if ! curl --proto '=https' --proto-redir '=https' \
+    --fail --location --silent --show-error \
+    --retry 5 --retry-delay 3 --continue-at - \
+    --connect-timeout 15 --max-time 360 \
+    --output "$archive" "$ARTIFACT_URL"; then
+    log "artifact download failed"
+    exit 67
+  fi
 fi
 
 actual_sha256="$(sha256sum "$archive" | awk '{print $1}')"

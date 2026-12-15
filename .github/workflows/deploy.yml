@@ -161,7 +161,7 @@ jobs:
     name: Notify deployment machine
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Send signed webhook and wait for deployment
         shell: bash
@@ -200,7 +200,7 @@ jobs:
             | awk '{print $NF}')"
           response_file="$RUNNER_TEMP/deploy-webhook-response.txt"
 
-          http_code="$(curl --silent --show-error --max-time 300 \
+          http_code="$(curl --silent --show-error --max-time 420 \
             --retry 2 --retry-delay 5 --retry-connrefused \
             --output "$response_file" --write-out '%{http_code}' \
             --request POST "$WEBHOOK_URL" \

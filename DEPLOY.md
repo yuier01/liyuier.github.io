@@ -38,6 +38,8 @@
 
 统一 gateway 的配置加载链是 `/etc/nginx/nginx.conf → /srv/nginx/conf.d/*.conf`，其中 `/srv/nginx/conf.d/webhook.yuier.com.conf` 把 `webhook.yuier.com` 的 HTTPS 请求反代到 `http://localhost:9000`。证书位于 `/srv/nginx/ssl/webhook/`。更换证书后必须 `nginx -t && systemctl reload nginx`，否则仍会使用旧证书。
 
+`/hooks/deploy-blog` 在 gateway 中使用独立的反向代理 `location`，读写超时为 450 秒；nginx 默认的 60 秒会在跨网下载较慢时返回 504（即使后端脚本仍在继续），因此不要删除这段超时配置。部署脚本会分片并行从 GitHub Release 拉取产物并做整体 SHA-256 校验，失败时退回可断点续传的 `curl`。
+
 ## 发布脚本的安全与一致性
 
 - 只允许 `yuier01/liyuier.github.io` 的 `blog-deploy` Release，且 URL 必须与 `run_id`、`run_attempt` 对应的固定文件名完全一致，防止任意 URL 下载。
@@ -73,6 +75,7 @@ echo | openssl s_client -servername webhook.yuier.com -connect 127.0.0.1:443 2>/
 - **deploy 作业报缺少 Secret**：按上表在 GitHub 仓库添加 `BLOG_DEPLOY_WEBHOOK_SECRET` 后重跑该作业。
 - **webhook 返回 403**：两端 Secret 不一致。错误签名不会执行部署脚本。
 - **webhook 返回 500**：执行脚本失败或正在部署。查看 `deploy.log` 和 `journalctl -u webhook.service`；脚本非零退出会把日志包含在响应中。
+- **部署作业约 60 秒时报 504，但脚本稍后完成**：gateway 的 `location = /hooks/deploy-blog` 缺少长超时，或只改了旧 `location /`。恢复 `proxy_read_timeout 450s; proxy_send_timeout 450s;` 后执行 `nginx -t && systemctl reload nginx`。
 - **webhook HTTPS 证书错误**：确认 `/srv/nginx/ssl/webhook/` 的证书未过期且和私钥匹配，然后 `nginx -t && systemctl reload nginx`。私钥权限应为 `600 root:root`。
 - **线上首页与 `current.json` 不一致**：检查 `curl http://127.0.0.1:11451/` 与 `/srv/blog/nginx/html/index.html`。`blog` 容器需保持运行并使 `/srv/blog/nginx/html` 挂载在 `/usr/share/nginx/html`。
 - **旧 Git 推送钩子**：部署机 `/home/git/repos/liyuier.github.io.git/hooks/post-receive` 已停用并保留备份。不要重新启用它；旧方案会在部署机安装依赖并构建，且不经过 GitHub Actions。
@@ -84,7 +87,7 @@ echo | openssl s_client -servername webhook.yuier.com -connect 127.0.0.1:443 2>/
 ```bash
 payload='{"repository":"yuier01/liyuier.github.io","source_sha":"<40位提交SHA>","run_id":"<run_id>","run_attempt":"<run_attempt>","artifact_name":"blog-<run_id>-<run_attempt>.tar.gz","artifact_url":"https://github.com/yuier01/liyuier.github.io/releases/download/blog-deploy/blog-<run_id>-<run_attempt>.tar.gz","artifact_sha256":"<64位SHA256>"}'
 signature=$(printf '%s' "$payload" | openssl dgst -sha256 -hmac "$BLOG_DEPLOY_WEBHOOK_SECRET" | awk '{print $NF}')
-curl --fail-with-body --max-time 300 -X POST https://webhook.yuier.com/hooks/deploy-blog \
+curl --fail-with-body --max-time 420 -X POST https://webhook.yuier.com/hooks/deploy-blog \
   -H 'Content-Type: application/json' \
   -H "X-Hub-Signature-256: sha256=$signature" \
   --data-binary "$payload"
