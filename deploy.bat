@@ -1,2 +1,2 @@
-git push -f origin master
-git push -f yuier master
+@echo off
+git push origin master

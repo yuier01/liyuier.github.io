@@ -1,0 +1,227 @@
+name: Build and Deploy Blog
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# 生产构建和部署串行执行；不要取消正在进行中的部署。
+concurrency:
+  group: blog-production-deploy
+  cancel-in-progress: false
+
+env:
+  RELEASE_TAG: blog-deploy
+
+jobs:
+  build:
+    name: Build deploy artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      artifact_name: ${{ steps.package.outputs.artifact_name }}
+      artifact_url: ${{ steps.package.outputs.artifact_url }}
+      artifact_sha256: ${{ steps.package.outputs.artifact_sha256 }}
+      run_id: ${{ steps.package.outputs.run_id }}
+      run_attempt: ${{ steps.package.outputs.run_attempt }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.5.2
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build site
+        run: pnpm run build
+
+      - name: Keep GitHub Pages deployment
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          force_orphan: true
+
+      - name: Package deploy artifact
+        id: package
+        shell: bash
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+
+          artifact_name="blog-${RUN_ID}-${RUN_ATTEMPT}.tar.gz"
+          release_dir="$RUNNER_TEMP/release"
+          rm -rf "$release_dir"
+          mkdir -p "$release_dir/site" artifacts
+          cp -a dist/. "$release_dir/site/"
+
+          jq -n \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg source_sha "$GITHUB_SHA" \
+            --arg ref "$GITHUB_REF" \
+            --arg run_id "$RUN_ID" \
+            --arg run_attempt "$RUN_ATTEMPT" \
+            --arg built_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            '{repository: $repository, source_sha: $source_sha, ref: $ref,
+              run_id: $run_id, run_attempt: $run_attempt, built_at: $built_at}' \
+            > "$release_dir/deploy.json"
+
+          test -s "$release_dir/site/index.html"
+          test -s "$release_dir/site/404.html"
+
+          tar --sort=name --mtime='UTC 1970-01-01' \
+            --owner=0 --group=0 --numeric-owner \
+            -czf "artifacts/$artifact_name" -C "$release_dir" deploy.json site
+          (
+            cd artifacts
+            sha256sum "$artifact_name" > "$artifact_name.sha256"
+          )
+
+          artifact_sha256="$(awk '{print $1}' "artifacts/$artifact_name.sha256")"
+          artifact_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${artifact_name}"
+          {
+            echo "artifact_name=$artifact_name"
+            echo "artifact_sha256=$artifact_sha256"
+            echo "artifact_url=$artifact_url"
+            echo "run_id=$RUN_ID"
+            echo "run_attempt=$RUN_ATTEMPT"
+          } >> "$GITHUB_OUTPUT"
+
+          {
+            echo "### 构建产物"
+            echo "- 提交：\`$GITHUB_SHA\`"
+            echo "- 产物：\`$artifact_name\`"
+            echo "- SHA-256：\`$artifact_sha256\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload build artifact to Actions
+        uses: actions/upload-artifact@v4
+        with:
+          name: blog-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            artifacts/${{ steps.package.outputs.artifact_name }}
+            artifacts/${{ steps.package.outputs.artifact_name }}.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Publish deploy artifact to GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: ${{ steps.package.outputs.artifact_name }}
+        run: |
+          set -euo pipefail
+
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "博客部署构建产物" \
+              --notes "由 GitHub Actions 自动维护的部署产物。部署机通过 webhook 拉取构建包；请勿手动修改此 Release。"
+          fi
+
+          gh release upload "$RELEASE_TAG" \
+            "artifacts/$ARTIFACT_NAME" \
+            "artifacts/$ARTIFACT_NAME.sha256" \
+            --repo "$GITHUB_REPOSITORY" \
+            --clobber
+
+          # 部署机按不可变的运行产物名下载；Release 只保留最近 5 次构建。
+          mapfile -t old_assets < <(
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" \
+              --jq '.assets[] | select(.name | test("^blog-[0-9]+-[0-9]+\\.tar\\.gz$")) | .name' \
+              | sort -r | tail -n +6
+          )
+          for old_asset in "${old_assets[@]}"; do
+            gh release delete-asset "$RELEASE_TAG" "$old_asset" \
+              --repo "$GITHUB_REPOSITORY" --yes || true
+            gh release delete-asset "$RELEASE_TAG" "${old_asset}.sha256" \
+              --repo "$GITHUB_REPOSITORY" --yes || true
+          done
+
+  deploy:
+    name: Notify deployment machine
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Send signed webhook and wait for deployment
+        shell: bash
+        env:
+          WEBHOOK_URL: https://webhook.yuier.com/hooks/deploy-blog
+          WEBHOOK_SECRET: ${{ secrets.BLOG_DEPLOY_WEBHOOK_SECRET }}
+          ARTIFACT_NAME: ${{ needs.build.outputs.artifact_name }}
+          ARTIFACT_URL: ${{ needs.build.outputs.artifact_url }}
+          ARTIFACT_SHA256: ${{ needs.build.outputs.artifact_sha256 }}
+          SOURCE_SHA: ${{ github.sha }}
+          RUN_ID: ${{ needs.build.outputs.run_id }}
+          RUN_ATTEMPT: ${{ needs.build.outputs.run_attempt }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$WEBHOOK_SECRET" ]]; then
+            echo "::error::缺少仓库 Secret BLOG_DEPLOY_WEBHOOK_SECRET，无法签名部署通知。"
+            exit 1
+          fi
+
+          payload="$(jq -nc \
+            --arg repository "$GITHUB_REPOSITORY" \
+            --arg source_sha "$SOURCE_SHA" \
+            --arg run_id "$RUN_ID" \
+            --arg run_attempt "$RUN_ATTEMPT" \
+            --arg artifact_name "$ARTIFACT_NAME" \
+            --arg artifact_url "$ARTIFACT_URL" \
+            --arg artifact_sha256 "$ARTIFACT_SHA256" \
+            '{repository: $repository, source_sha: $source_sha,
+              run_id: $run_id, run_attempt: $run_attempt,
+              artifact_name: $artifact_name, artifact_url: $artifact_url,
+              artifact_sha256: $artifact_sha256}')"
+
+          signature="$(printf '%s' "$payload" \
+            | openssl dgst -sha256 -hmac "$WEBHOOK_SECRET" \
+            | awk '{print $NF}')"
+          response_file="$RUNNER_TEMP/deploy-webhook-response.txt"
+
+          http_code="$(curl --silent --show-error --max-time 300 \
+            --retry 2 --retry-delay 5 --retry-connrefused \
+            --output "$response_file" --write-out '%{http_code}' \
+            --request POST "$WEBHOOK_URL" \
+            --header 'Content-Type: application/json' \
+            --header "X-Hub-Signature-256: sha256=$signature" \
+            --data-binary "$payload")" || {
+              echo "::error::Webhook request failed"
+              test ! -f "$response_file" || cat "$response_file"
+              exit 1
+            }
+
+          cat "$response_file"
+          echo
+          if [[ "$http_code" != 2* ]]; then
+            echo "::error::部署机返回 HTTP $http_code"
+            exit 1
+          fi
+
+          {
+            echo "### 部署结果"
+            echo "- HTTP：\`$http_code\`"
+            echo "- 提交：\`$SOURCE_SHA\`"
+            echo "- 构建产物：\`$ARTIFACT_NAME\`"
+          } >> "$GITHUB_STEP_SUMMARY"

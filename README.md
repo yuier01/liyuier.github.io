@@ -18,7 +18,11 @@
 
 部署：
 
+提交并推送到 GitHub 的 `master` 分支即可，不再需要推送到部署机上的 Git 仓库：
+
 ```bash
-# git commit 之后
-./deploy.bat
+git push origin master
+# 或执行 .\deploy.bat
 ```
+
+GitHub Actions 会构建并发布带校验和的构建产物，随后通过签名 webhook 通知部署机拉取。部署步骤、Secrets 配置和排障方法见 [DEPLOY.md](./DEPLOY.md)。

@@ -1,0 +1,240 @@
+#!/usr/bin/env bash
+#
+# 部署机上的博客发布脚本，由 adnanh/webhook 的 deploy-blog hook 调用。
+#
+# 用法：
+#   deploy-blog.sh <repository> <source_sha> <run_id> <run_attempt> <artifact_url> <artifact_sha256>
+#
+# 安全边界：
+#   - 只接受 yuier01/liyuier.github.io 的固定 Release 资产地址；
+#   - 校验证书保护的 GitHub HTTPS 下载内容、SHA-256、归档结构与构建元数据；
+#   - 用 flock 避免并发写入，拒绝比当前版本更旧的 Webhook 重放；
+#   - 下载和校验都在服务目录之外完成，失败时不会污染线上内容。
+
+set -Eeuo pipefail
+export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"
+
+readonly EXPECTED_REPOSITORY="yuier01/liyuier.github.io"
+readonly RELEASE_TAG="blog-deploy"
+readonly BASE_DIR="/srv/blog/deployer"
+readonly DEPLOY_DIR="/srv/blog/nginx/html"
+readonly LOG_DIR="$BASE_DIR/logs"
+readonly LOG_FILE="$LOG_DIR/deploy.log"
+readonly STATE_DIR="$BASE_DIR/state"
+readonly STATE_FILE="$STATE_DIR/current.json"
+readonly LOCK_FILE="$BASE_DIR/deploy.lock"
+readonly MAX_ARCHIVE_BYTES=$((512 * 1024 * 1024))
+
+if [[ $# -ne 6 ]]; then
+  echo "usage: $0 <repository> <source_sha> <run_id> <run_attempt> <artifact_url> <artifact_sha256>" >&2
+  exit 64
+fi
+
+readonly REPOSITORY="$1"
+readonly SOURCE_SHA="$2"
+readonly RUN_ID="$3"
+readonly RUN_ATTEMPT="$4"
+readonly ARTIFACT_URL="$5"
+readonly ARTIFACT_SHA256="$6"
+
+mkdir -p "$LOG_DIR" "$STATE_DIR"
+
+log() {
+  printf '%s %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$*"
+}
+
+# 同一个文件描述符上的非阻塞锁：已有部署流程时直接报错，避免乱序覆盖。
+exec 9>"$LOCK_FILE"
+if ! flock -n 9; then
+  log "refused: another deployment is still running" | tee -a "$LOG_FILE" >&2
+  exit 75
+fi
+
+# 同时写入持久化日志并返回给 webhook 调用方。
+exec > >(tee -a "$LOG_FILE") 2>&1
+
+work_dir=""
+on_exit() {
+  local status=$?
+  if [[ -n "$work_dir" ]]; then
+    rm -rf "$work_dir" || true
+  fi
+  if (( status != 0 )); then
+    log "FAILED exit=$status run_id=$RUN_ID attempt=$RUN_ATTEMPT source_sha=$SOURCE_SHA"
+  fi
+  exit "$status"
+}
+trap on_exit EXIT
+
+log "start run_id=$RUN_ID attempt=$RUN_ATTEMPT source_sha=$SOURCE_SHA"
+
+artifact_name="blog-${RUN_ID}-${RUN_ATTEMPT}.tar.gz"
+expected_url="https://github.com/${EXPECTED_REPOSITORY}/releases/download/${RELEASE_TAG}/${artifact_name}"
+
+if [[ "$REPOSITORY" != "$EXPECTED_REPOSITORY" ]]; then
+  log "invalid repository: $REPOSITORY"
+  exit 65
+fi
+[[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { log "invalid source SHA"; exit 65; }
+[[ "$RUN_ID" =~ ^[1-9][0-9]{0,17}$ ]] || { log "invalid run id"; exit 65; }
+[[ "$RUN_ATTEMPT" =~ ^[0-9]{1,6}$ ]] || { log "invalid run attempt"; exit 65; }
+[[ "$ARTIFACT_SHA256" =~ ^[0-9a-f]{64}$ ]] || { log "invalid artifact SHA-256"; exit 65; }
+if [[ "$ARTIFACT_URL" != "$expected_url" ]]; then
+  log "artifact URL is outside the allow-listed repository release"
+  exit 65
+fi
+
+current_run_id=0
+if [[ -f "$STATE_FILE" ]]; then
+  current_run_id="$(jq -r '.run_id // "0"' "$STATE_FILE")"
+  if ! [[ "$current_run_id" =~ ^[1-9][0-9]{0,17}$ ]]; then
+    log "invalid current deployment state: $STATE_FILE"
+    exit 66
+  fi
+  if jq -e \
+    --arg source_sha "$SOURCE_SHA" \
+    --arg artifact_sha256 "$ARTIFACT_SHA256" \
+    --arg run_id "$RUN_ID" \
+    --arg run_attempt "$RUN_ATTEMPT" \
+    '.source_sha == $source_sha and .artifact_sha256 == $artifact_sha256
+      and .run_id == $run_id and .run_attempt == $run_attempt' \
+    "$STATE_FILE" >/dev/null; then
+    log "already current; deployment is idempotent"
+    exit 0
+  fi
+fi
+
+# 旧通知重放不能把生产回退。需要回滚旧提交时，重新运行对应提交的工作流即可，
+# 新运行会得到更大的 run_id，并重新发布属于该次运行的产物。
+if (( RUN_ID < current_run_id )); then
+  log "stale notification ignored: run_id=$RUN_ID current_run_id=$current_run_id"
+  exit 0
+fi
+
+work_dir="$(mktemp -d "$BASE_DIR/.work.XXXXXX")"
+chmod 700 "$work_dir"
+archive="$work_dir/$artifact_name"
+stage="$work_dir/stage"
+mkdir -p "$stage"
+
+log "downloading $artifact_name"
+if ! curl --proto '=https' --proto-redir '=https' \
+  --fail --location --silent --show-error \
+  --retry 3 --retry-delay 2 --connect-timeout 15 --max-time 180 \
+  --output "$archive" "$ARTIFACT_URL"; then
+  log "artifact download failed"
+  exit 67
+fi
+
+actual_sha256="$(sha256sum "$archive" | awk '{print $1}')"
+if [[ "$actual_sha256" != "$ARTIFACT_SHA256" ]]; then
+  log "artifact SHA-256 mismatch: expected=$ARTIFACT_SHA256 actual=$actual_sha256"
+  exit 68
+fi
+log "artifact checksum verified"
+
+# 仅接受普通文件和目录，只允许 deploy.json 与 site/ 两个顶层条目。
+python3 - "$archive" "$stage" "$MAX_ARCHIVE_BYTES" <<'PY'
+import pathlib
+import sys
+import tarfile
+
+archive, stage, max_size = sys.argv[1], sys.argv[2], int(sys.argv[3])
+seen = set()
+total = 0
+
+with tarfile.open(archive, "r:gz") as bundle:
+    members = bundle.getmembers()
+    for member in members:
+        name = member.name.rstrip("/")
+        path = pathlib.PurePosixPath(name)
+        if not name or path.is_absolute() or ".." in path.parts:
+            raise SystemExit(f"unsafe archive path: {member.name!r}")
+        if not (member.isfile() or member.isdir()):
+            raise SystemExit(f"non-regular archive entry: {member.name!r}")
+        if not path.parts or path.parts[0] not in {"deploy.json", "site"}:
+            raise SystemExit(f"unexpected top-level archive entry: {member.name!r}")
+        if path.parts[0] == "deploy.json" and (len(path.parts) != 1 or not member.isfile()):
+            raise SystemExit("deploy.json must be a regular file at archive root")
+        if name in seen:
+            raise SystemExit(f"duplicate archive entry: {member.name!r}")
+        seen.add(name)
+        total += member.size
+        if total > max_size:
+            raise SystemExit("archive expands beyond the allowed size")
+    bundle.extractall(stage, filter="data")
+PY
+
+if [[ ! -s "$stage/site/index.html" || ! -s "$stage/site/404.html" ]]; then
+  log "artifact is missing index.html or 404.html"
+  exit 69
+fi
+
+if ! jq -e \
+  --arg repository "$REPOSITORY" \
+  --arg source_sha "$SOURCE_SHA" \
+  --arg run_id "$RUN_ID" \
+  --arg run_attempt "$RUN_ATTEMPT" \
+  '.repository == $repository and .source_sha == $source_sha
+    and .run_id == $run_id and .run_attempt == $run_attempt
+    and .ref == "refs/heads/master"' \
+  "$stage/deploy.json" >/dev/null; then
+  log "artifact metadata does not match this deployment notification"
+  exit 70
+fi
+if find "$stage/site" -type l -print -quit | grep -q .; then
+  log "artifact contains a symbolic link"
+  exit 70
+fi
+
+if [[ "$(docker inspect --format '{{.State.Running}}' blog 2>/dev/null || true)" != "true" ]]; then
+  log "blog nginx container is not running"
+  exit 71
+fi
+
+# 保留上一份线上文件，供后续回读失败时回滚。
+mkdir -p "$work_dir/previous"
+cp -a "$DEPLOY_DIR/." "$work_dir/previous/"
+
+log "syncing verified site to $DEPLOY_DIR"
+if ! rsync --archive --delete --delay-updates \
+  --chmod=D755,F644 "$stage/site/" "$DEPLOY_DIR/"; then
+  log "rsync failed; restoring previous site"
+  rsync --archive --delete "$work_dir/previous/" "$DEPLOY_DIR/" || log "ROLLBACK FAILED"
+  exit 72
+fi
+chmod 755 "$DEPLOY_DIR"
+
+# 回读容器内 nginx 实际提供的首页，确认 bind mount 已看到完整新版本。
+expected_index_sha="$(sha256sum "$stage/site/index.html" | awk '{print $1}')"
+served_index_sha="$(curl --fail --silent --show-error --max-time 15 http://127.0.0.1:11451/ | sha256sum | awk '{print $1}')" || served_index_sha=""
+if [[ "$served_index_sha" != "$expected_index_sha" ]]; then
+  log "served index checksum mismatch; restoring previous site"
+  if rsync --archive --delete "$work_dir/previous/" "$DEPLOY_DIR/"; then
+    log "previous site restored"
+  else
+    log "ROLLBACK FAILED"
+  fi
+  exit 73
+fi
+log "nginx serves the new index.html (sha256=$expected_index_sha)"
+
+tmp_state="$STATE_DIR/.current.json.$$"
+jq -n \
+  --arg repository "$REPOSITORY" \
+  --arg source_sha "$SOURCE_SHA" \
+  --arg run_id "$RUN_ID" \
+  --arg run_attempt "$RUN_ATTEMPT" \
+  --arg artifact_name "$artifact_name" \
+  --arg artifact_url "$ARTIFACT_URL" \
+  --arg artifact_sha256 "$ARTIFACT_SHA256" \
+  --arg deployed_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  '{repository: $repository, source_sha: $source_sha, run_id: $run_id,
+    run_attempt: $run_attempt, artifact_name: $artifact_name,
+    artifact_url: $artifact_url, artifact_sha256: $artifact_sha256,
+    deployed_at: $deployed_at}' > "$tmp_state"
+chmod 600 "$tmp_state"
+mv -f "$tmp_state" "$STATE_FILE"
+
+log "deployed run_id=$RUN_ID source_sha=$SOURCE_SHA"
+exit 0

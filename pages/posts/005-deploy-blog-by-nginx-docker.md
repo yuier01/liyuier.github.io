@@ -2,7 +2,7 @@
 title: 使用 nginx - docker 部署博客
 titleTemplate: '%s - yuier'
 date: 2025-03-25 23:45:36
-updated: 2025-03-25 23:45:36
+updated: 2026-12-16 00:58:00
 author: yuier
 cover: 
 hide: 
@@ -11,6 +11,8 @@ hide:
 不使用 docker 部署步骤见 [个人博客的搭建与部署](https://yuier.com/posts/002-blog-deploy) （不推荐）
 
 <!-- more -->
+
+> **2026-12-16 更新**：当前博客已改为由 GitHub Actions 构建，构建完成后通过带 HMAC 签名的 webhook 通知部署机，部署机只拉取并校验构建产物，不再在本地安装依赖或运行 Node 构建。本文下面的 git hook 方案作为历史教程保留。当前部署流程和运维方法见仓库根目录的 `DEPLOY.md`。
 
 ## 极简版
 
