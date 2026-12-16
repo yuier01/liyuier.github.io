@@ -27,7 +27,7 @@
 
 | 路径 | 用途 |
 | --- | --- |
-| `/srv/blog/deployer/deploy-blog.sh` | 校验并发布构建产物的脚本（源码在仓库 `deploy/webhook/deploy-blog.sh`） |
+| `/srv/blog/deployer/deploy-blog.sh` | 校验并发布构建产物的脚本（仅保存在部署机，不在 Git 仓库中） |
 | `/srv/blog/deployer/logs/deploy.log` | 每次部署的持久化日志 |
 | `/srv/blog/deployer/state/current.json` | 当前线上版本、运行编号、产物校验和与部署时间 |
 | `/srv/blog/deployer/deploy.lock` | 防止并发发布的文件锁 |
@@ -38,11 +38,13 @@
 
 统一 gateway 的配置加载链是 `/etc/nginx/nginx.conf → /srv/nginx/conf.d/*.conf`，其中 `/srv/nginx/conf.d/webhook.yuier.com.conf` 把 `webhook.yuier.com` 的 HTTPS 请求反代到 `http://localhost:9000`。证书位于 `/srv/nginx/ssl/webhook/`。更换证书后必须 `nginx -t && systemctl reload nginx`，否则仍会使用旧证书。
 
+部署脚本是部署机本地运维文件，**不从 Git 仓库发布或更新**。仓库里不再保留 Shell 脚本，因此 GitHub 的 Languages 统计不会再把它算作主要语言。修改脚本时直接在部署机编辑 `/srv/blog/deployer/deploy-blog.sh`，先执行 `bash -n /srv/blog/deployer/deploy-blog.sh`，再重试一次部署工作流验证；建议先在同目录备份旧版本。
+
 `/hooks/deploy-blog` 在 gateway 中使用独立的反向代理 `location`，读写超时为 450 秒；nginx 默认的 60 秒会在跨网下载较慢时返回 504（即使后端脚本仍在继续），因此不要删除这段超时配置。
 
 部署机直连 GitHub Release 很慢，因此脚本会按顺序尝试公共加速镜像 `v4.gh-proxy.org`、`ghfast.top`、`ghproxy.vip`、`gh-proxy.com`。某个镜像下载失败、超时或返回的内容 SHA-256 不符时会自动换下一个，全部不可用时回退到 GitHub 直连的分片并行下载，最后再退回可断点续传的 `curl`。无论产物来自哪个入口，都必须通过通知中签名保护的 SHA-256 校验、归档结构检查和元数据校验。
 
-公共镜像属于第三方服务，没有可用性保证，也只应用于公开的 Release 构建包（不会发送共享密钥、仓库凭据或通知正文；下载地址本来就是公开 Release URL）。如果要求完全不经过第三方，可删除脚本顶部的 `MIRROR_PREFIXES` 条目；如果希望长期稳定，建议在腾讯云 COS 建一个同地域的公共读存储桶，由 Actions 上传构建包、部署机从 COS 内网下载，这需要额外配置腾讯云凭据和存储桶。
+公共镜像属于第三方服务，没有可用性保证，也只应用于公开的 Release 构建包（不会发送共享密钥、仓库凭据或通知正文；下载地址本来就是公开 Release URL）。如果要求完全不经过第三方，可删除部署机上脚本顶部的 `MIRROR_PREFIXES` 条目；如果希望长期稳定，建议在腾讯云 COS 建一个同地域的公共读存储桶，由 Actions 上传构建包、部署机从 COS 内网下载，这需要额外配置腾讯云凭据和存储桶。
 
 ## 发布脚本的安全与一致性
 
