@@ -1,7 +1,11 @@
 import { defineSiteConfig } from 'valaxy'
 
+const isGitHubPages = process.env.GITHUB_PAGES === 'true'
+
 export default defineSiteConfig({
-  url: 'https://yuier.com/',
+  url: isGitHubPages
+    ? 'https://yuier01.github.io/liyuier.github.io/'
+    : 'https://yuier.com/',
   lang: 'zh-CN',
   title: 'Yuier 的个人博客',
   author: {

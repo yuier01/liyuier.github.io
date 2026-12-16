@@ -8,7 +8,7 @@
 
 - Home: [Yuier 的个人博客](https://yuier.com)
 
-- GitHub Pages: [Yuier 的个人博客](https://liyuier.github.io/)
+- GitHub Pages: [Yuier 的个人博客](https://yuier01.github.io/liyuier.github.io/)
 
 创建新文章：
 

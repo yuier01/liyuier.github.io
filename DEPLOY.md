@@ -9,7 +9,7 @@
 3. 同一份构建包上传到 Actions Artifact（保留 14 天）和滚动 GitHub Release `blog-deploy`（保留最近 5 次构建）。Actions 运行页可以看构建日志、步骤摘要和产物；Release 提供部署机匿名拉取的稳定地址。
 4. 构建作业成功后，`deploy` 作业用仓库 Secret `BLOG_DEPLOY_WEBHOOK_SECRET` 对 JSON 请求体做 HMAC-SHA256 签名，然后调用 `https://webhook.yuier.com/hooks/deploy-blog`。
 5. 部署机校验签名后运行发布脚本：下载固定 Release 产物、核对 SHA-256、检查归档与元数据、暂存解包、同步到 `/srv/blog/nginx/html`，最后回读 `http://127.0.0.1:11451/` 校验。
-6. GitHub Pages 仍由同一构建作业更新 `gh-pages` 分支。
+6. GitHub Pages 镜像仍由同一构建作业单独构建后更新 `gh-pages` 分支，地址是 `https://yuier01.github.io/liyuier.github.io/`。因为仓库改名后成为项目站点，Pages 构建会设置 `GITHUB_PAGES=true`，使用 `/liyuier.github.io/` 作为资源 base；生产构建和部署产物不使用这个前缀。
 
 如果构建失败，不会发送部署通知；如果签名错误、产物下载或校验失败，webhook 会返回非 2xx，Actions 的 `deploy` 作业失败并保留部署机返回的日志。
 
