@@ -1,0 +1,2 @@
+# 部署运维脚本不参与 GitHub 仓库语言占比统计。
+deploy/** linguist-detectable=false
