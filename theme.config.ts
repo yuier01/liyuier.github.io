@@ -1,6 +1,7 @@
+import type { YuierThemeConfig } from './types/theme'
 import { defineThemeConfig } from 'valaxy-theme-yun'
 
-export default defineThemeConfig({
+const themeConfig: YuierThemeConfig = {
   banner: {
     enable: true,
     title: 'Yuier 的个人博客',
@@ -34,6 +35,9 @@ export default defineThemeConfig({
     beian: {
       enable: true,
       icp: '苏ICP备2025165289号',
+      moeIcp: '萌ICP备20262321号',
     },
   },
-})
+}
+
+export default defineThemeConfig(themeConfig)
