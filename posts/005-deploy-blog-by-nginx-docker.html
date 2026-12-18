@@ -1,0 +1,318 @@
+<!DOCTYPE html><html lang="en" data-beasties-container><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="https://yui-bucket-1309363843.cos.ap-nanjing.myqcloud.com/image/yuier-icon.svg"><script>!function(){const e=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,t=localStorage.getItem("vueuse-color-scheme")||"auto";("dark"===t||e&&"light"!==t)&&document.documentElement.classList.toggle("dark",!0)}()</script><style type="text/css">:root{color-scheme:light dark;--va-c-bg:#fff}html{background-color:var(--va-c-bg)}</style><script>const locale=localStorage.getItem("valaxy-locale")||"zh-CN";document.documentElement.setAttribute("lang",locale)</script><script type="module" async crossorigin src="/liyuier.github.io/assets/app.DWJNMFxp.js"></script><link rel="modulepreload" crossorigin href="/liyuier.github.io/assets/framework.CSnpYUEo.js"><link rel="modulepreload" crossorigin href="/liyuier.github.io/assets/chunks/@vueuse/motion.B8j8hd0H.js"><link rel="modulepreload" crossorigin href="/liyuier.github.io/assets/chunks/vue-router.B8UHjkZK.js"><link rel="modulepreload" crossorigin href="/liyuier.github.io/assets/chunks/dayjs.BmWuu2Zz.js"><link rel="modulepreload" crossorigin href="/liyuier.github.io/assets/chunks/vue-i18n.Dzsh8D7m.js"><link rel="modulepreload" crossorigin href="/liyuier.github.io/assets/chunks/pinia.Djgtox-m.js"><link rel="modulepreload" crossorigin href="/liyuier.github.io/assets/chunks/nprogress.gZBY4ZvY.js"><link rel="stylesheet" crossorigin href="/liyuier.github.io/assets/app.CHl4dBQG.css"><link rel="stylesheet" crossorigin href="/liyuier.github.io/assets/group-icons.Bm1YPxXM.css"><link rel="modulepreload" crossorigin href="/liyuier.github.io/assets/post.ZoV2uggv.js"><link rel="stylesheet" href="/liyuier.github.io/assets/group-icons.Bm1YPxXM.css"><link rel="modulepreload" crossorigin href="/liyuier.github.io/assets/005-deploy-blog-by-nginx-docker.Ga25Z1DZ.js"><title>使用 nginx - docker 部署博客 - yuier</title><script id="check-mac-os" async>document.documentElement.classList.toggle("mac",/Mac|iPhone|iPod|iPad/i.test(navigator.platform))</script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@900&amp;display=swap"><meta property="og:locale:alternate" content="en"><meta name="description" content="东隅已逝 桑榆非晚"><meta property="og:description" content="东隅已逝 桑榆非晚"><meta property="og:locale" content="zh-CN"><meta property="og:site_name" content="Yuier 的个人博客"><meta property="og:title" content="使用 nginx - docker 部署博客"><meta property="og:image" content="https://yui-bucket-1309363843.cos.ap-nanjing.myqcloud.com/image/yuier-icon.svg"><meta property="og:type" content="website"><meta property="og:url" content="https://yuier01.github.io/liyuier.github.io/"><link rel="icon" href="https://yui-bucket-1309363843.cos.ap-nanjing.myqcloud.com/image/yuier-icon.svg" type="image/svg+xml"><meta name="generator" content="Valaxy 0.26.12"><meta name="theme-color" content="#fff"><meta name="msapplication-TileColor" content="#fff"><meta name="twitter:card" content="summary_large_image"></head><body><div id="app" data-server-rendered="true"><!--[--><!--[--><!--[--><!----><!----><div class="yun-page-header-gradient" style="--gradient-from:161 196 253;--gradient-to:194 233 251"></div><!----><!----><!----><canvas class="fireworks"></canvas><!--[--><div class="yun-bg"></div><!--]--><div class="yun-page-loading" absolute left-0 right-0 bottom-0 top-0 flex justify="center" items-center z-10 bg="$va-c-bg" data-v-c0b7d4f7><div class="spinner" data-v-c0b7d4f7></div></div><a href="#" class="back-to-top yun-icon-btn bg-$va-c-bg-soft shadow-md"><div class="size-8" i-ri-arrow-up-s-line></div><svg class="progress-circle-container" viewBox="0 0 100 100"><circle stroke-dasharray="301.59289474462014 301.59289474462014" stroke-dashoffset="301.59289474462014" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="progress-circle" cx="50" cy="50" r="48" fill="none"/></svg></a><!-- TODO --><!-- <YunDock /> --><!--]--><!--[--><!--]--><!----><!--]--><!--[--><div flex="~" class="w-full m-auto justify-center items-start gap-4 mt-12 md:mt-24"><!--[--><!----><main class="yun-main lt-md:w-full" flex="~ center"><!--[--><div class="content w-full md:w-3xl lg:w-2xl xl:w-2xl 2xl:w-4xl" flex="~ col grow" p="lt-md:0"><div class="yun-card flex-center rounded-2 relative" flex="col" min-h="100px" bg="$va-c-bg-light" m="0" style><!----><!----><!--[--><div class="mt-8 mb-4"><!--[--><header class="post-header"><h1 p="2" text="2xl center" font="serif black" style="" class="post-title flex-center"><!----><span inline-flex class="leading-none">使用 nginx - docker 部署博客</span></h1></header><!--]--></div><!--[--><!--[--><!--[--><!--[--><!----><div class="post-top-icon" color="$va-c-danger" title="hide:true"><div i-ri-eye-off-line></div></div><!----><div flex="~ center" text="sm" class="flex-col gap-2! post-meta gap-4"><div class="post-time flex items-center gap-4"><span class="posted-time inline-flex-center gap-1" title="发表于2025-03-25 23:45:36"><div class="inline-block" i-ri-calendar-line></div><time class="op-80">2025-03-25</time></span><span class="edited-time inline-flex-center gap-1" title="更新于2026-12-16 00:58:00"><div i-ri-calendar-2-line></div><time class="op-80">2026-12-16</time></span></div><!--[--><!--]--><div class="inline-flex-center gap-4"><div class="inline-flex-center post-counter gap-4"><span class="word-count inline-flex-center gap-1" title="本文字数"><div class="inline-block" i-ri-file-word-line></div><span class="op-80">2.7k</span></span><span class="reading-time inline-flex-center gap-1" title="阅读时长"><div i-ri-timer-line></div><time class="op-80">11m</time></span></div><!----></div></div><!--]--><div class="inline-flex mt-2" text="sm" py="1"><!----><!----><!----></div><!--]--><!--]--><!--]--><div p="x-4 b-8" class="sm:px-6 lg:px-12 xl:px-16" w="full"><!--[--><!--]--><!--[--><!-- <Transition appear> --><article class="markdown-body"><!--[--><!----><!----><!--[--><!--]--><!--[--><p>不使用 docker 部署步骤见 <a href="https://yuier.com/posts/002-blog-deploy" target="_blank" rel="noreferrer">个人博客的搭建与部署</a> （不推荐）</p><!-- more --><blockquote><p><strong>2026-12-16 更新</strong>：当前博客已改为由 GitHub Actions 构建，构建完成后通过带 HMAC 签名的 webhook 通知部署机，部署机只拉取并校验构建产物，不再在本地安装依赖或运行 Node 构建。本文下面的 git hook 方案作为历史教程保留。当前部署流程和运维方法见仓库根目录的 <code>DEPLOY.md</code>。</p></blockquote><h2 id="极简版" tabindex="-1">极简版 <a class="header-anchor" href="#极简版" aria-label="Permalink to &quot;极简版&quot;">​</a></h2><p>假设读者已经完成了购买服务器；安装 Linux(Ubuntu) 系统；购买域名；域名备案（如有需要）；申请并下载 ssl 证书；在服务器上配置 git 、node、pnpm 环境；安装 docker 并拉取 <code>nginx:latest</code> 镜像；参考 <a href="https://valaxy.site/guide/getting-started" target="_blank" rel="noreferrer">Valaxy - Getting Started</a> 在本地搭建起博客服务等一系列前置工作。</p><h3 id="需要使用的工作目录和文件" tabindex="-1">需要使用的工作目录和文件 <a class="header-anchor" href="#需要使用的工作目录和文件" aria-label="Permalink to &quot;需要使用的工作目录和文件&quot;">​</a></h3><blockquote><p>免责声明：以下所有目录具体路径选择理由均为俺寻思这么整能行，并不代表笔者认定以下为最佳实践</p></blockquote><h4 id="git-工作流" tabindex="-1">git 工作流 <a class="header-anchor" href="#git-工作流" aria-label="Permalink to &quot;git 工作流&quot;">​</a></h4><p>我的持续部署思路是这样的：本地修改好 blog —— 通过 git 推送到服务器上的远程仓 —— 在远程仓上使用 git hooks 完成仓库 pull 到（服务器上的）本地并构建 —— 最终将构建产物复制到 nginx 工作目录（的挂载目录下）</p><p><s>正如上面所说，我选择这套工作流的理由也是俺寻思这么整能行</s></p><ul><li><p>git 远程仓库，用于本地修改 blog 后将代码推送到服务器</p><p>参考 <a href="https://yuier.com/posts/001-build-self-gitrepo-server" target="_blank" rel="noreferrer">搭建自己的 git 远程仓库服务</a> ，最终在 <code>/home/git/repos/liyuier.github.io.git</code> 下搭建起博客的远程仓库</p><p>在本地博客仓库，使用 <code>git remote add</code> 命令将该仓库添加为本地仓的远程仓库。我这里将其命名为 <code>yuier</code></p><div class="language-bash max-h-900px"><button title="Copy code" class="copy"></button><span class="lang">bash</span><pre class="shiki shiki-themes github-light github-dark vp-code"><code v-pre><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">$</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> git</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> remote</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -v</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">origin</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">  git@github.com:liyuier/liyuier.github.io.git</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (fetch)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">origin</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">  git@github.com:liyuier/liyuier.github.io.git</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (push)</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">yuier</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   git@yuier.com:/home/git/repos/liyuier.github.io.git</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (fetch)  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 这里就是远程仓</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">yuier</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   git@yuier.com:/home/git/repos/liyuier.github.io.git</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> (push)</span></span></code></pre><button class="code-block-unfold-btn"></button></div></li><li><p>服务器构建工作目录</p><p>本地代码推送到远程仓后，通过 <code>git hooks</code> 脚本将代码 pull 到服务器上另一个目录下并执行构建工作</p><p>这里我选择放在 <code>/usr/dev/blog/liyuier.github.io</code></p></li><li><p>构建结果存放目录</p><p>构建完毕后，再次将 <code>dist</code> 目录下的构建产物复制到第三个目录下，第三个目录会在 nginx 容器启动时挂载为容器内 nginx 的工作目录，于是 nginx 容器便可以以我们的构建产物启动服务</p><p>这个目录我选择 <code>/srv/blog/nginx/html</code></p></li><li><p>git hooks</p><p>在 <code>/home/git/repos/liyuier.github.io.git/hooks</code> 目录下，新建一个名为 <code>post-receive</code> 的文件。该文件会在接收到 git 推送后自动执行。</p><div class="language-bash max-h-900px"><button title="Copy code" class="copy"></button><span class="lang">bash</span><pre class="shiki shiki-themes github-light github-dark vp-code"><code v-pre><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 定义日志文件路径（推荐存放在 git 用户有权限的目录）</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOG_FILE</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/home/git/logs/blog_deploy.log"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">DEPLOY_LOG_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">dirname</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$LOG_FILE</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">)</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 创建日志目录（如果不存在）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$DEPLOY_LOG_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> chown</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> git:git</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$DEPLOY_LOG_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 确保目录所有权</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 重定向所有输出到日志文件（追加模式）</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">exec</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> &gt;&gt;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$LOG_FILE</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> 2&gt;&amp;1</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 添加时间戳分隔符</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "\n\n=== $(</span><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">date</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> '+%Y-%m-%d %H:%M:%S') 开始部署 ==="</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#!/bin/bash  # 指定使用 bash shell 解释器</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 定义变量：工作目录路径（必须与之前创建的目录一致）</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">TARGET</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/usr/dev/blog/liyuier.github.io"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 定义变量：Nginx 的网站根目录（最终部署位置）</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">DEPLOY_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/srv/blog/nginx/html"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 定义变量：Git 裸仓库路径（用于 git 命令操作）</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">GIT_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/home/git/repos/liyuier.github.io.git"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "➜ Starting auto deployment..."</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 输出开始提示信息</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 强制检出代码到工作目录（--work-tree 指定工作区，--git-dir 指定仓库位置）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">git</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --work-tree=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$TARGET</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --git-dir=</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$GIT_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> checkout</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -f</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 切换到工作目录（准备执行构建命令）</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">cd</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> $TARGET</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 安装依赖（--frozen-lockfile 表示严格使用 lock 文件版本，避免版本冲突）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pnpm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> install</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --frozen-lockfile</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 执行构建命令（根据项目配置，生成 dist/ 目录）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">pnpm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> run</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> build</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 清理旧的部署文件（避免残留文件干扰）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> rm</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -rf</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> $DEPLOY_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">/</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">*</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 递归复制构建结果到 Nginx 目录（-a 参数保留文件属性）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> cp</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -a</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> dist/</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">*</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> $DEPLOY_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">/</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 修改部署目录所有权（假设 Nginx 以 www-data 用户运行）</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 感觉用 docker 部署的话，这一步没必要</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># sudo chown -R root $DEPLOY_DIR</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "✅ Deployment completed! Nginx content updated."</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 输出完成提示</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 检查配置语法</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 定义变量</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">CONTAINER_NAME</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"blog"</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 替换为你的容器名称或ID</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 检查 Nginx 配置文件语法</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> docker</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> $CONTAINER_NAME </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -t</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> &gt;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> /dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> 2&gt;&amp;1</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 判断命令执行结果</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">if</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> [ </span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">$?</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> -eq</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 0</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> ]; </span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">then</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Nginx 配置文件语法正确"</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">else</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "Nginx 配置文件语法错误，请检查！"</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">    exit</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span></span>
+<span class="line"><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">fi</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 执行重载</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">sudo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> docker</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> exec</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8"> $CONTAINER_NAME </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">nginx</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -s</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> reload</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "🔄 Nginx 已平滑重载"</span></span></code></pre><button class="code-block-unfold-btn"></button></div><p>脚本中有很多 <code>sudo</code> 命令，为了使脚本执行时不需要输入密码，需要修改 <code>sudoers</code> 文件。具体方法可以参考 <a href="https://bingozb.github.io/views/default/58.html" target="_blank" rel="noreferrer">让Linux用户sudo操作免密码</a> .</p></li></ul><h4 id="nginx-容器" tabindex="-1">nginx 容器 <a class="header-anchor" href="#nginx-容器" aria-label="Permalink to &quot;nginx 容器&quot;">​</a></h4><p>这部分，我们需要准备 nginx 容器启动脚本、nginx 配置文件、nginx 容器挂载目录等。</p><p>这些就不解释了，通用做法。</p><ul><li><p>nginx 挂载目录</p><p>上文中我们准备的构建结果存放目录其实就是整个挂载目录 “套装” 的一部分。完整的环境是这样的：</p><div class="language-bash max-h-900px"><button title="Copy code" class="copy"></button><span class="lang">bash</span><pre class="shiki shiki-themes github-light github-dark vp-code"><code v-pre><span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">$</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> pwd</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">/srv/blog/nginx</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">$</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> tree</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -L</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 1</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">.</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> conf.d</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">│</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   └──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> blog.conf</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 博客服务配置</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> html</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">│</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   ├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> index.html</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 构建产物</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">│</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   ├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ...</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> logs</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">│</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   ├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> access.log</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 访问日志</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">│</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   ├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> error.log</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 各等级日志</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">│</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   ├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> info.log</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">│</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   └──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> notice.log</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> mime.types</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 指定不同类型资源处理方式的文件，具体可以问大模型</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> nginx.conf</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 主配置</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ssl</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">│</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   ├──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> yuier.com_bundle.crt</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # ssl 证书文件</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">│</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">   └──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> yuier.com.key</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">└──</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> start.sh</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # nginx docker 启动脚本</span></span></code></pre><button class="code-block-unfold-btn"></button></div></li><li><p>各文件内容</p><ul><li><p>blog.conf</p><div class="language-conf max-h-900px"><button title="Copy code" class="copy"></button><span class="lang">conf</span><pre class="shiki shiki-themes github-light github-dark vp-code"><code v-pre><span class="line"><span># 强制 HTTP 跳转 HTTPS（重要！）</span></span>
+<span class="line"><span>server {</span></span>
+<span class="line"><span>    listen 80;</span></span>
+<span class="line"><span>    server_name yuier.com;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    # 301 永久重定向</span></span>
+<span class="line"><span>    return 301 https://$host$request_uri;</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>#HTTPS服务器</span></span>
+<span class="line"><span>server {</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    listen 443 ssl;  # 启用 HTTP/2</span></span>
+<span class="line"><span>    server_name yuier.com;</span></span>
+<span class="line"><span>    </span></span>
+<span class="line"><span>    # SSL 证书配置（请修改为你的实际路径）</span></span>
+<span class="line"><span>    ssl_certificate /etc/nginx/ssl/yuier.com_bundle.crt;  # 证书链文件</span></span>
+<span class="line"><span>    ssl_certificate_key /etc/nginx/ssl/yuier.com.key;  # 私钥文件</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    # 启用 OCSP Stapling 提升性能</span></span>
+<span class="line"><span>    ssl_stapling on;</span></span>
+<span class="line"><span>    ssl_stapling_verify on;</span></span>
+<span class="line"><span>    resolver 8.8.8.8 1.1.1.1 valid=300s;</span></span>
+<span class="line"><span>    resolver_timeout 5s;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    # 安全响应头</span></span>
+<span class="line"><span>    add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload";</span></span>
+<span class="line"><span>    add_header X-Content-Type-Options nosniff;</span></span>
+<span class="line"><span>    add_header X-Frame-Options DENY;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    gzip on;</span></span>
+<span class="line"><span>    gzip_types text/plain text/css application/json application/javascript text/xml application/xml application/xml+rss text/javascript;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    index index.html;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    location / {</span></span>
+<span class="line"><span>        # content location</span></span>
+<span class="line"><span>        # root /app;</span></span>
+<span class="line"><span>        root /usr/share/nginx/html;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        # exact matches -&gt; reverse clean urls -&gt; folders -&gt; not found</span></span>
+<span class="line"><span>        try_files $uri $uri.html $uri/ =404;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        # non existent pages</span></span>
+<span class="line"><span>        error_page 404 /404.html;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        # a folder without index.html raises 403 in this setup</span></span>
+<span class="line"><span>        error_page 403 /404.html;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        # adjust caching headers</span></span>
+<span class="line"><span>        # files in the assets folder have hashes filenames</span></span>
+<span class="line"><span>        location ~* ^/assets/ {</span></span>
+<span class="line"><span>            expires 1y;</span></span>
+<span class="line"><span>            add_header Cache-Control "public, immutable";</span></span>
+<span class="line"><span>        }</span></span>
+<span class="line"><span>    }</span></span>
+<span class="line"><span>}</span></span></code></pre><button class="code-block-unfold-btn"></button></div></li><li><p>mime.types</p><div class="language-types max-h-900px"><button title="Copy code" class="copy"></button><span class="lang">types</span><pre class="shiki shiki-themes github-light github-dark vp-code"><code v-pre><span class="line"><span>types {</span></span>
+<span class="line"><span>        text/html                             html htm shtml;</span></span>
+<span class="line"><span>        text/css                              css;</span></span>
+<span class="line"><span>        text/xml                              xml;</span></span>
+<span class="line"><span>        image/gif                             gif;</span></span>
+<span class="line"><span>        image/jpeg                            jpeg jpg;</span></span>
+<span class="line"><span>        application/javascript                js;</span></span>
+<span class="line"><span>        application/atom+xml                  atom;</span></span>
+<span class="line"><span>        application/rss+xml                   rss;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        text/mathml                           mml;</span></span>
+<span class="line"><span>        text/plain                            txt;</span></span>
+<span class="line"><span>        text/vnd.sun.j2me.app-descriptor      jad;</span></span>
+<span class="line"><span>        text/vnd.wap.wml                      wml;</span></span>
+<span class="line"><span>        text/x-component                      htc;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        image/png                             png;</span></span>
+<span class="line"><span>        image/tiff                            tif tiff;</span></span>
+<span class="line"><span>        image/vnd.wap.wbmp                    wbmp;</span></span>
+<span class="line"><span>        image/x-icon                          ico;</span></span>
+<span class="line"><span>        image/x-jng                           jng;</span></span>
+<span class="line"><span>        image/x-ms-bmp                        bmp;</span></span>
+<span class="line"><span>        image/svg+xml                         svg svgz;</span></span>
+<span class="line"><span>        image/webp                            webp;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        application/font-woff                 woff;</span></span>
+<span class="line"><span>        application/java-archive              jar war ear;</span></span>
+<span class="line"><span>        application/json                      json;</span></span>
+<span class="line"><span>        application/mac-binhex40              hqx;</span></span>
+<span class="line"><span>        application/msword                    doc;</span></span>
+<span class="line"><span>        application/pdf                       pdf;</span></span>
+<span class="line"><span>        application/postscript                ps eps ai;</span></span>
+<span class="line"><span>        application/rtf                       rtf;</span></span>
+<span class="line"><span>        application/vnd.apple.mpegurl         m3u8;</span></span>
+<span class="line"><span>        application/vnd.ms-excel              xls;</span></span>
+<span class="line"><span>        application/vnd.ms-fontobject         eot;</span></span>
+<span class="line"><span>        application/vnd.ms-powerpoint         ppt;</span></span>
+<span class="line"><span>        application/vnd.wap.wmlc              wmlc;</span></span>
+<span class="line"><span>        application/vnd.google-earth.kml+xml  kml;</span></span>
+<span class="line"><span>        application/vnd.google-earth.kmz      kmz;</span></span>
+<span class="line"><span>        application/x-7z-compressed           7z;</span></span>
+<span class="line"><span>        application/x-cocoa                   cco;</span></span>
+<span class="line"><span>        application/x-java-archive-diff       jardiff;</span></span>
+<span class="line"><span>        application/x-java-jnlp-file          jnlp;</span></span>
+<span class="line"><span>        application/x-makeself                run;</span></span>
+<span class="line"><span>        application/x-perl                    pl pm;</span></span>
+<span class="line"><span>        application/x-pilot                   prc pdb;</span></span>
+<span class="line"><span>        application/x-rar-compressed          rar;</span></span>
+<span class="line"><span>        application/x-redhat-package-manager  rpm;</span></span>
+<span class="line"><span>        application/x-sea                     sea;</span></span>
+<span class="line"><span>        application/x-shockwave-flash         swf;</span></span>
+<span class="line"><span>        application/x-stuffit                 sit;</span></span>
+<span class="line"><span>        application/x-tcl                     tcl tk;</span></span>
+<span class="line"><span>        application/x-x509-ca-cert            der pem crt;</span></span>
+<span class="line"><span>        application/x-xpinstall               xpi;</span></span>
+<span class="line"><span>        application/xhtml+xml                 xhtml;</span></span>
+<span class="line"><span>        application/xspf+xml                  xspf;</span></span>
+<span class="line"><span>        application/zip                       zip;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        application/octet-stream              bin exe dll;</span></span>
+<span class="line"><span>        application/octet-stream              deb;</span></span>
+<span class="line"><span>        application/octet-stream              dmg;</span></span>
+<span class="line"><span>        application/octet-stream              iso img;</span></span>
+<span class="line"><span>        application/octet-stream              msi msp msm;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        application/vnd.openxmlformats-officedocument.wordprocessingml.document    docx;</span></span>
+<span class="line"><span>        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet          xlsx;</span></span>
+<span class="line"><span>        application/vnd.openxmlformats-officedocument.presentationml.presentation  pptx;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        audio/midi                            mid midi kar;</span></span>
+<span class="line"><span>        audio/mpeg                            mp3;</span></span>
+<span class="line"><span>        audio/ogg                             ogg;</span></span>
+<span class="line"><span>        audio/x-m4a                           m4a;</span></span>
+<span class="line"><span>        audio/x-realaudio                     ra;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>        video/3gpp                            3gpp 3gp;</span></span>
+<span class="line"><span>        video/mp2t                            ts;</span></span>
+<span class="line"><span>        video/mp4                             mp4;</span></span>
+<span class="line"><span>        video/mpeg                            mpeg mpg;</span></span>
+<span class="line"><span>        video/quicktime                       mov;</span></span>
+<span class="line"><span>        video/webm                            webm;</span></span>
+<span class="line"><span>        video/x-flv                           flv;</span></span>
+<span class="line"><span>        video/x-m4v                           m4v;</span></span>
+<span class="line"><span>        video/x-mng                           mng;</span></span>
+<span class="line"><span>        video/x-ms-asf                        asx asf;</span></span>
+<span class="line"><span>        video/x-ms-wmv                        wmv;</span></span>
+<span class="line"><span>        video/x-msvideo                       avi;</span></span>
+<span class="line"><span>    }</span></span></code></pre><button class="code-block-unfold-btn"></button></div></li><li><p>nginx.conf</p><p>其实这个文件是先简单 docker run 起一个容器，然后用</p><blockquote><p>docker cp &lt;容器ID或名称&gt;:&lt;容器内的路径&gt; &lt;主机上的目标路径&gt;</p></blockquote><p>命令复制出来的。</p><div class="language-conf max-h-900px"><button title="Copy code" class="copy"></button><span class="lang">conf</span><pre class="shiki shiki-themes github-light github-dark vp-code"><code v-pre><span class="line"><span>user  nginx;</span></span>
+<span class="line"><span>worker_processes  auto;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>error_log  /var/log/nginx/error.log notice;</span></span>
+<span class="line"><span>pid        /var/run/nginx.pid;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>events {</span></span>
+<span class="line"><span>    worker_connections  1024;</span></span>
+<span class="line"><span>}</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>http {</span></span>
+<span class="line"><span>    include       /etc/nginx/mime.types;</span></span>
+<span class="line"><span>    default_type  application/octet-stream;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '</span></span>
+<span class="line"><span>                    '$status $body_bytes_sent "$http_referer" '</span></span>
+<span class="line"><span>                    '"$http_user_agent" "$http_x_forwarded_for"';</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    access_log  /var/log/nginx/access.log  main;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    sendfile        on;</span></span>
+<span class="line"><span>    #tcp_nopush     on;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    keepalive_timeout  65;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    #gzip  on;</span></span>
+<span class="line"><span></span></span>
+<span class="line"><span>    # 将 conf.d 目录下所有文件都 include 进来。即上文中的 blog.conf 文件就会被 include</span></span>
+<span class="line"><span>    include /etc/nginx/conf.d/*.conf;</span></span>
+<span class="line"><span>}</span></span></code></pre><button class="code-block-unfold-btn"></button></div></li><li><p>start.sh</p><div class="language-bash max-h-900px"><button title="Copy code" class="copy"></button><span class="lang">bash</span><pre class="shiki shiki-themes github-light github-dark vp-code"><code v-pre><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">#!/bin/bash</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 该脚本会以 nginx:latest 镜像启动一个名为 blog 的容器</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 如果下述命令执行时存在权限问题，就都改成 sudo 好了</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># --------------------------------------------</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 定义本地路径变量（按实际路径修改！）</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># --------------------------------------------</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_NGINX_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"/srv/blog/nginx"</span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D">  # 替换为你的实际路径</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_CONF_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_NGINX_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}/conf.d"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_LOGS_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_NGINX_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}/logs"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_SSL_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_NGINX_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}/ssl"</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_HTML_DIR</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583">=</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_NGINX_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}/html"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># --------------------------------------------</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 检查本地目录是否存在，不存在则创建</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># --------------------------------------------</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">mkdir</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -p</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$LOCAL_CONF_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$LOCAL_LOGS_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">$LOCAL_SSL_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># --------------------------------------------</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 停止并删除旧容器（防止冲突）</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># --------------------------------------------</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">docker</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> stop</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> blog</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> &gt;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> 2&gt;&amp;1</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">docker</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> rm</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> blog</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> &gt;</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">/dev/null</span><span style="--shiki-light:#D73A49;--shiki-dark:#F97583"> 2&gt;&amp;1</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># --------------------------------------------</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 启动Nginx容器（关键修正点）</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># -p 选项用于映射端口；冒号前为主机端口，冒号后为容器端口</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># -v 选项用于挂载路径；冒号前为主机路径，冒号后为容器路径</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># --------------------------------------------</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">docker</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> run</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -d</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">--name </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">blog</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">-p </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">80:80</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">-p </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">443:443</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">-v </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_CONF_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}:/etc/nginx/conf.d"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">-v </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_NGINX_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}/nginx.conf:/etc/nginx/nginx.conf"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">-v </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_NGINX_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}/mime.types:/etc/nginx/mime.types"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">-v </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_SSL_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}:/etc/nginx/ssl"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">-v </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_LOGS_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}:/var/log/nginx"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">-v </span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">"${</span><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">LOCAL_HTML_DIR</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF">}:/usr/share/nginx/html"</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> \</span></span>
+<span class="line"><span style="--shiki-light:#24292E;--shiki-dark:#E1E4E8">nginx:latest  </span><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 确保镜像名称正确！</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># --------------------------------------------</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 检查容器状态</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># --------------------------------------------</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "检查容器状态："</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">docker</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> ps</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> name=blog</span></span>
+<span class="line"></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 查看日志（调试用）</span></span>
+<span class="line"><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF">echo</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -e</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> "\n查看容器日志："</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">docker</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> logs</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> blog</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> --tail</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> 50</span></span></code></pre><button class="code-block-unfold-btn"></button></div></li></ul></li></ul><h3 id="blog-启动" tabindex="-1">Blog，启动！ <a class="header-anchor" href="#blog-启动" aria-label="Permalink to &quot;Blog，启动！&quot;">​</a></h3><p>万事俱备。首先执行 <code>./start.sh</code> 启动容器，访问 <code>your-site.domain</code> 确认 nginx 容器正常工作。</p><p>然后本地修改 blog ，完成后使用</p><div class="language-bash max-h-900px"><button title="Copy code" class="copy"></button><span class="lang">bash</span><pre class="shiki shiki-themes github-light github-dark vp-code"><code v-pre><span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># 因为这是我自己用的项目，所以直接用 -f 推 master 分支。反正在 github 那边还有个备份</span></span>
+<span class="line"><span style="--shiki-light:#6A737D;--shiki-dark:#6A737D"># （虽然 github 那边同样用的 -f 推 master ，笑）</span></span>
+<span class="line"><span style="--shiki-light:#6F42C1;--shiki-dark:#B392F0">git</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> push</span><span style="--shiki-light:#005CC5;--shiki-dark:#79B8FF"> -f</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> yuier</span><span style="--shiki-light:#032F62;--shiki-dark:#9ECBFF"> master</span></span></code></pre><button class="code-block-unfold-btn"></button></div><p>命令将修改推送到服务器上的远程仓，触发 git hooks 脚本，并实现自动构建、部署。</p><p>读者当前看到的网站就是通过这种方式部署的。</p><!--]--><!--]--><!----><!----></article><!-- </Transition> --><!--]--><!--[--><!--[--><!--[--><!----><ul class="post-copyright" m="y-4"><li class="post-copyright-author"><strong>本文作者：</strong><span>yuier</span></li><li class="post-copyright-link"><strong>本文链接：</strong><a href="https://yuier01.github.io/liyuier.github.io/posts/005-deploy-blog-by-nginx-docker" target="_blank" title="本文链接">https://yuier01.github.io/liyuier.github.io/posts/005-deploy-blog-by-nginx-docker</a></li><li class="post-copyright-license"><strong>版权声明：</strong><span>本博客所有文章除特别声明外，均默认采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh" target="_blank" rel="noopener" title="CC BY-NC-SA 4.0 ">CC BY-NC-SA</a> 许可协议。</span></li></ul><!--]--><!--]--><!--]--></div><!--]--><!----></div><!--[--><!--]--><!--[--><div class="post-nav"><div class="post-nav-item"><!----></div><div class="post-nav-item"><a href="/liyuier.github.io/posts/035-yuni-command-system" class="post-nav-next" title="一种针对 OneBot 协议消息链特化的命令系统"><span class="title truncate" text="sm">一种针对 OneBot 协议消息链特化的命令系统</span><div class="icon" i-ri-arrow-right-s-line></div></a></div></div><!--]--><!--[--><!--]--><!----><!--[--><!-- eslint-disable-next-line vue/no-lone-template empty --><template class="mt-4"></template><!--]--><!--[--><!--]--><!--[--><!--]--></div><!--]--></main><!--[--><button class="xl:hidden toc-btn shadow-md fixed yun-icon-btn z-20 bg-$va-c-bg-soft" opacity="75" right="4" bottom="19"><div i-ri-file-list-line></div></button><!----><aside flex="~ col" class="va-card yun-aside sticky top-0 lg:top-$yun-margin-top min-h-sm" text="center" overflow="auto"><div class="w-full" flex="~ col" pb-2 style="display:none"><!--[--><h2 m="t-6 b-2" font="serif black">文章目录</h2><div style="display:none" data-v-b5cb3926><div class="content" data-v-b5cb3926><div class="outline-title" data-v-b5cb3926>本页</div><div class="outline-marker" data-v-b5cb3926></div><nav aria-labelledby="doc-outline-aria-label" data-v-b5cb3926><span id="doc-outline-aria-label" class="visually-hidden" data-v-b5cb3926>Table of Contents for current page</span><ul class="root va-toc relative z-1 css-i18n-toc" data-v-b5cb3926 data-v-a59b7a30><!--[--><!--]--></ul></nav></div></div><!--]--><div class="flex-grow"></div><!----></div></aside><!--]--><!--]--></div><footer flex="~ col" class="relative yun-footer va-footer px-4 py-4 pt-0 text-$va-c-text-light w-full mt-14" bg="white dark:$va-c-bg-soft" text="center sm"><div class="yun-cloud absolute top--10 left-0 right-0"><svg class="waves" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto"><defs><path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" fill="var(--yun-c-cloud)"/></defs><g class="parallax"><use xlink:href="#gentle-wave" x="48" y="0"/><use xlink:href="#gentle-wave" x="48" y="3"/><use xlink:href="#gentle-wave" x="48" y="5"/><use xlink:href="#gentle-wave" x="48" y="7"/></g></svg></div><div class="beian beian-links" m="y-2"><!--[--><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">苏ICP备2025165289号</a><span class="beian-separator"> | </span><!--]--><a href="https://icp.gov.moe/20262321.html" target="_blank" rel="noopener">萌ICP备20262321号</a></div><div class="copyright flex justify-center items-center gap-2" p="1"><span>©<!--[--> 2025 -<!--]--> 2026</span><a class="animate-pulse inline-flex" href="https://github.com/liyuier/liyuier.github.io/blob/master/LICENSE" target="_blank" title="LICENSE"><div class="i-ri-cloud-line"></div></a><span>yuier</span></div><div class="powered" m="2"><span>由 <a href="git+https://github.com/YunYouJun/valaxy.git" target="_blank" rel="noopener">Valaxy</a> <span class="op-60">v0.26.12</span> 驱动</span><span mx-1>|</span><span><span>主题</span><span mx-1>-</span><a href="git+https://github.com/YunYouJun/valaxy/tree/main/packages/valaxy-theme-yun.git" title="valaxy-theme-yun" target="_blank">Yun</a><span class="ml-1 op-60">v0.26.12</span></span></div><!--[--><!--]--><div class="yun-footer-gradient" style="--gradient-from:161 196 253;--gradient-to:194 233 251"></div></footer><!--]--><!--]--></div><script>window.__INITIAL_STATE__='{"pinia":{"yun-app":{},"app":{"showLoading":true},"site":{},"routerStore":{}}}'</script><script type="application/ld+json" data-hid="schema-org-graph">{"@context":"https://schema.org","@graph":[{"@id":"https://yuier01.github.io/liyuier.github.io/#identity","@type":"Person","name":"yuier","url":"https://yuier01.github.io/liyuier.github.io/","image":{"@id":"https://yuier01.github.io/liyuier.github.io/#/schema/image/1"},"sameAs":["https://github.com/liyuier","https://space.bilibili.com/428379308","https://huggingface.co/yuier0721"]},{"@id":"https://yuier01.github.io/liyuier.github.io/#website","@type":"WebSite","dateModified":"2026-12-16T00:58:00.000Z","datePublished":"2025-03-25T23:45:36.000Z","inLanguage":"en","name":"使用 nginx - docker 部署博客","url":"https://yuier01.github.io/liyuier.github.io/","publisher":{"@id":"https://yuier01.github.io/liyuier.github.io/#identity"}},{"@id":"https://yuier01.github.io/liyuier.github.io/#webpage","@type":"WebPage","dateModified":"2026-12-16T00:58:00.000Z","datePublished":"2025-03-25T23:45:36.000Z","description":"东隅已逝 桑榆非晚","name":"使用 nginx - docker 部署博客","url":"https://yuier01.github.io/liyuier.github.io/","about":{"@id":"https://yuier01.github.io/liyuier.github.io/#identity"},"isPartOf":{"@id":"https://yuier01.github.io/liyuier.github.io/#website"},"potentialAction":[{"@type":"ReadAction","target":["https://yuier01.github.io/liyuier.github.io/"]}]},{"@id":"https://yuier01.github.io/liyuier.github.io/#article","dateModified":"2026-12-16T00:58:00.000Z","datePublished":"2025-03-25T23:45:36.000Z","description":"东隅已逝 桑榆非晚","headline":"使用 nginx - docker 部署博客","inLanguage":"en","thumbnailUrl":"https://yui-bucket-1309363843.cos.ap-nanjing.myqcloud.com/image/yuier-icon.svg","@type":["Article","BlogPosting"],"author":{"@id":"https://yuier01.github.io/liyuier.github.io/#/schema/person/1"},"image":{"@id":"https://yuier01.github.io/liyuier.github.io/#/schema/image/2"},"isPartOf":{"@id":"https://yuier01.github.io/liyuier.github.io/#webpage"},"mainEntityOfPage":{"@id":"https://yuier01.github.io/liyuier.github.io/#webpage"},"publisher":{"@id":"https://yuier01.github.io/liyuier.github.io/#identity"}},{"@id":"https://yuier01.github.io/liyuier.github.io/#/schema/person/1","@type":"Person","name":"yuier","url":"https://valaxy.site"},{"@id":"https://yuier01.github.io/liyuier.github.io/#/schema/image/1","@type":"ImageObject","contentUrl":"https://yui-bucket-1309363843.cos.ap-nanjing.myqcloud.com/avatar1.jpg","inLanguage":"en","url":"https://yui-bucket-1309363843.cos.ap-nanjing.myqcloud.com/avatar1.jpg"},{"@id":"https://yuier01.github.io/liyuier.github.io/#/schema/image/2","@type":"ImageObject","contentUrl":"https://yui-bucket-1309363843.cos.ap-nanjing.myqcloud.com/image/yuier-icon.svg","inLanguage":"en","url":"https://yui-bucket-1309363843.cos.ap-nanjing.myqcloud.com/image/yuier-icon.svg"}]}</script></body></html>

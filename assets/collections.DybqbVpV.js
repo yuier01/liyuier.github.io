@@ -1,0 +1,1 @@
+import"./chunks/@vueuse/motion.B8j8hd0H.js";import{a as l}from"./chunks/vue-router.B8UHjkZK.js";import{A as t}from"./framework.CSnpYUEo.js";const e=[];function a(){return{collections:t(()=>e)}}function p(){const o=l(),n=t(()=>o.path.startsWith("/collections/")?o.path.split("/")[2]:"");return{collection:t(()=>e.find(c=>c.key===n.value))}}export{p as a,a as u};
