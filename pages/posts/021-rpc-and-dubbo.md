@@ -12,7 +12,7 @@ tags:
     - Java
     - 八股文
 cover: 
-hide: index
+hide: true
 ---
 
 ## RPC 基础架构和组成结构

@@ -13,7 +13,7 @@ tags:
     - 锁
     - 八股文
 cover: 
-hide: index
+hide: true
 ---
 
 ## synchronized

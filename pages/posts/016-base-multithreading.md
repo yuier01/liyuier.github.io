@@ -12,7 +12,7 @@ tags:
     - Java
     - 八股文
 cover: 
-hide: index
+hide: true
 ---
 
 ## 线程的概念

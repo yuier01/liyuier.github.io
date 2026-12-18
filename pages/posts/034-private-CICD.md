@@ -9,7 +9,7 @@ categories:
 tags:
     - CI/CD
 cover: 
-hide: 
+hide: true
 ---
 
 ## 背景

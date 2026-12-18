@@ -11,7 +11,7 @@ tags:
     - Java
     - 八股文
 cover: 
-hide: index
+hide: true
 ---
 
 * 加载

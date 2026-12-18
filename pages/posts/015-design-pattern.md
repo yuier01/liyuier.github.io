@@ -10,7 +10,7 @@ tags:
     - 设计模式
     - 八股文
 cover: 
-hide: index
+hide: true
 ---
 
 ## 创建型设计模式

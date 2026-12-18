@@ -9,7 +9,7 @@ categories:
 tags:
     - qq机器人
 cover: 
-hide: index
+hide: true
 ---
 
 ## OneBot 前端

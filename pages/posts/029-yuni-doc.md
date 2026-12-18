@@ -10,7 +10,7 @@ tags:
     - nginx
     - vite press
 cover: 
-hide: 
+hide: true
 ---
 
 ## 背景

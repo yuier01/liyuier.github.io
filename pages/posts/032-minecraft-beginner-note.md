@@ -10,7 +10,7 @@ tags:
     - 我的世界
     - 游戏
 cover: 
-hide: 
+hide: true
 ---
 
 > 参考视频 【【我的世界】超详细新手入坑攻略—第一期】 https://www.bilibili.com/video/BV1qE1oBiEcn/

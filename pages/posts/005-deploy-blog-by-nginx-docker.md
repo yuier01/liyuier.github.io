@@ -5,7 +5,7 @@ date: 2025-03-25 23:45:36
 updated: 2026-12-16 00:58:00
 author: yuier
 cover: 
-hide: 
+hide: true
 ---
 
 不使用 docker 部署步骤见 [个人博客的搭建与部署](https://yuier.com/posts/002-blog-deploy) （不推荐）

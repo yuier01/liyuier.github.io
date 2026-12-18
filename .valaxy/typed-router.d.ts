@@ -324,6 +324,20 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
+    '/posts/034-private-CICD': RouteRecordInfo<
+      '/posts/034-private-CICD',
+      '/posts/034-private-CICD',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
+    '/posts/035-yuni-command-system': RouteRecordInfo<
+      '/posts/035-yuni-command-system',
+      '/posts/035-yuni-command-system',
+      Record<never, never>,
+      Record<never, never>,
+      | never
+    >,
     '/tags/': RouteRecordInfo<
       '/tags/',
       '/tags',
@@ -599,6 +613,18 @@ declare module 'vue-router/auto-routes' {
     'pages/posts/033-AI-cover-begin.md': {
       routes:
         | '/posts/033-AI-cover-begin'
+      views:
+        | never
+    }
+    'pages/posts/034-private-CICD.md': {
+      routes:
+        | '/posts/034-private-CICD'
+      views:
+        | never
+    }
+    'pages/posts/035-yuni-command-system.md': {
+      routes:
+        | '/posts/035-yuni-command-system'
       views:
         | never
     }
